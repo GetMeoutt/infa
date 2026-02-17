@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Library — VidVault{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Video Library</h1>
+  <p>{{ videos|length }} video{{ 's' if videos|length != 1 else '' }} total</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="val">{{ videos|length }}</div>
+    <div class="lbl">Total Videos</div>
+  </div>
+  <div class="stat-item">
+    <div class="val">{{ videos|selectattr('uploaded_by', 'equalto', user.id)|list|length }}</div>
+    <div class="lbl">Your Uploads</div>
+  </div>
+  <div class="stat-item">
+    <div class="val">
+      {% set total = namespace(val=0) %}
+      {% for v in videos %}{% if v.file_size %}{% set total.val = total.val + v.file_size %}{% endif %}{% endfor %}
+      {{ (total.val / 1048576)|round(1) }} MB
+    </div>
+    <div class="lbl">Storage Used</div>
+  </div>
+</div>
+
+{% if videos %}
+  <div class="video-grid">
+    {% for video in videos %}
+    <div class="video-card">
+      <div class="video-thumb">&#9654;</div>
+      <div class="video-title" title="{{ video.title }}">{{ video.title }}</div>
+      <div class="video-meta">
+        By {{ video.username }} &middot;
+        {% if video.file_size %}{{ (video.file_size / 1048576)|round(1) }} MB &middot;{% endif %}
+        {{ video.uploaded_at[:10] if video.uploaded_at else '' }}
+      </div>
+      <div class="video-actions">
+        <a href="{{ url_for('watch', video_id=video.id) }}" class="btn">Watch</a>
+        {% if video.uploaded_by == user.id %}
+        <form method="POST" action="{{ url_for('delete_video', video_id=video.id) }}" onsubmit="return confirm('Delete this video?')">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>No videos yet</h2>
+    <p>Upload your first video to get started.</p>
+    <a href="{{ url_for('upload') }}" class="btn">Upload a Video</a>
+  </div>
+{% endif %}
+
+{% endblock %}

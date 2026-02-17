@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Upload — VidVault{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Upload Video</h1>
+  <p>Supported: mp4, avi, mov, mkv, webm, flv, wmv</p>
+</div>
+
+<div style="max-width: 560px;">
+  <form method="POST" enctype="multipart/form-data" id="uploadForm">
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" name="title" id="titleInput" placeholder="Leave blank to use filename">
+    </div>
+
+    <div class="upload-zone" id="dropZone">
+      <input type="file" name="video" id="fileInput" accept="video/*" required>
+      <p>Click to select a video file, or drag and drop here</p>
+      <p style="font-size:12px;">Max: 2 GB</p>
+      <p class="filename" id="fileLabel"></p>
+    </div>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="submit" id="submitBtn">Upload</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const fileLabel = document.getElementById('fileLabel');
+const titleInput = document.getElementById('titleInput');
+const progressBar = document.getElementById('progressBar');
+const submitBtn = document.getElementById('submitBtn');
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) {
+    const f = fileInput.files[0];
+    fileLabel.textContent = f.name + ' (' + (f.size/1048576).toFixed(1) + ' MB)';
+    if (!titleInput.value) titleInput.value = f.name.replace(/\.[^.]+$/, '');
+  }
+});
+
+document.getElementById('uploadForm').addEventListener('submit', () => {
+  progressBar.style.display = 'block';
+  submitBtn.textContent = 'Uploading...';
+  submitBtn.disabled = true;
+  let w = 0;
+  setInterval(() => { w = Math.min(w + Math.random() * 8, 90); document.getElementById('progressFill').style.width = w + '%'; }, 300);
+});
+</script>
+{% endblock %}

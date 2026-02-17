@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login — VidVault{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>Login</h1>
+  <form method="POST">
+    <div class="form-group">
+      <label>Username or Email</label>
+      <input type="text" name="username" required autofocus>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" required>
+    </div>
+    <button type="submit">Login</button>
+  </form>
+  <p class="form-link">No account? <a href="{{ url_for('register') }}">Register</a></p>
+</div>
+{% endblock %}

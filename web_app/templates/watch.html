@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ video.title }} — VidVault{% endblock %}
+{% block content %}
+
+<p><a href="{{ url_for('dashboard') }}">&larr; Back to Library</a></p>
+<br>
+
+<video controls autoplay preload="metadata"
+       src="{{ url_for('stream', filename=video.filename) }}">
+  Your browser doesn't support HTML5 video.
+</video>
+
+<div class="video-info">
+  <h2>{{ video.title }}</h2>
+  <div class="meta-grid">
+    <div class="meta-item">
+      <label>Uploaded By</label>
+      <span>{{ video.username }}</span>
+    </div>
+    <div class="meta-item">
+      <label>Date</label>
+      <span>{{ video.uploaded_at[:10] if video.uploaded_at else '—' }}</span>
+    </div>
+    <div class="meta-item">
+      <label>File Size</label>
+      <span>{% if video.file_size %}{{ (video.file_size / 1048576)|round(2) }} MB{% else %}—{% endif %}</span>
+    </div>
+    <div class="meta-item">
+      <label>Format</label>
+      <span>{{ video.content_type or '—' }}</span>
+    </div>
+  </div>
+</div>
+
+{% if video.uploaded_by == user.id %}
+<br>
+<form method="POST" action="{{ url_for('delete_video', video_id=video.id) }}" onsubmit="return confirm('Delete this video permanently?')">
+  <button type="submit" class="btn btn-danger">Delete Video</button>
+</form>
+{% endif %}
+
+{% endblock %}
